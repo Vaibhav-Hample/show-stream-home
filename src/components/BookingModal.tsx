@@ -22,7 +22,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SeatMap } from '@/components/SeatMap';
-import { Clock, Users, CreditCard, Ticket, MapPin, Calendar } from 'lucide-react';
+import { PaymentForm } from '@/components/PaymentForm';
+import { Clock, Users, CreditCard, Ticket, MapPin, Calendar, CheckCircle } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Movie = Tables<'movies'>;
@@ -33,7 +34,7 @@ interface BookingModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type BookingStep = 'theaters' | 'seats' | 'seatmap';
+type BookingStep = 'theaters' | 'seats' | 'seatmap' | 'payment' | 'confirmation';
 
 export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   const [step, setStep] = useState<BookingStep>('theaters');
@@ -42,6 +43,7 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   const [seats, setSeats] = useState<number>(1);
   const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [bookingId, setBookingId] = useState<string | null>(null);
   
   const { user } = useAuth();
   const { createBooking } = useBookings();
@@ -54,6 +56,7 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
     setSelectedShowtime(null);
     setSeats(1);
     setSelectedSeatIds([]);
+    setBookingId(null);
   };
 
   const handleClose = (open: boolean) => {
@@ -74,8 +77,19 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
     setStep('seatmap');
   };
 
+  const handleProceedToPayment = () => {
+    if (!user) {
+      handleClose(false);
+      navigate('/auth');
+      return;
+    }
+    setStep('payment');
+  };
+
   const handleBack = () => {
-    if (step === 'seatmap') {
+    if (step === 'payment') {
+      setStep('seatmap');
+    } else if (step === 'seatmap') {
       setStep('seats');
       setSelectedSeatIds([]);
     } else {
@@ -86,33 +100,30 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
 
   const totalAmount = selectedShowtime ? Number(selectedShowtime.price) * seats : 0;
   const availableSeats = selectedShowtime?.available_seats ?? 100;
+  const seatMapTotalAmount = selectedShowtime ? Number(selectedShowtime.price) * selectedSeatIds.length : 0;
 
-  const handleBooking = async () => {
-    if (!user) {
-      handleClose(false);
-      navigate('/auth');
-      return;
-    }
-
+  const handlePaymentComplete = async () => {
     if (!selectedShowtime || !selectedTheater || selectedSeatIds.length === 0) return;
 
     setIsProcessing(true);
     
-    const showtimeFormatted = `${selectedShowtime.showtime} at ${selectedTheater.name} (Seats: ${selectedSeatIds.sort().join(', ')})`;
+    const showtimeFormatted = `${formatTime(selectedShowtime.showtime)} at ${selectedTheater.name} (Seats: ${selectedSeatIds.sort().join(', ')})`;
     
-    await createBooking.mutateAsync({
-      movieId: movie.id,
-      movieTitle: movie.title,
-      showtime: showtimeFormatted,
-      seats: selectedSeatIds.length,
-      totalAmount,
-    });
+    try {
+      const booking = await createBooking.mutateAsync({
+        movieId: movie!.id,
+        movieTitle: movie!.title,
+        showtime: showtimeFormatted,
+        seats: selectedSeatIds.length,
+        totalAmount: seatMapTotalAmount,
+      });
 
-    setIsProcessing(false);
-    handleClose(false);
+      setBookingId(booking.id);
+      setStep('confirmation');
+    } finally {
+      setIsProcessing(false);
+    }
   };
-
-  const seatMapTotalAmount = selectedShowtime ? Number(selectedShowtime.price) * selectedSeatIds.length : 0;
 
   const formatTime = (time: string) => {
     const [hours, minutes] = time.split(':');
@@ -385,22 +396,112 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
                 Cancel
               </Button>
               <Button 
-                onClick={handleBooking}
-                disabled={isProcessing || selectedSeatIds.length !== seats}
+                onClick={handleProceedToPayment}
+                disabled={selectedSeatIds.length !== seats}
                 className="flex-1"
               >
-                {isProcessing ? (
-                  <>Processing...</>
-                ) : !user ? (
+                {!user ? (
                   <>Sign In to Book</>
                 ) : selectedSeatIds.length !== seats ? (
                   <>Select {seats - selectedSeatIds.length} more seat{seats - selectedSeatIds.length > 1 ? 's' : ''}</>
                 ) : (
                   <>
-                    <CreditCard className="h-4 w-4 mr-2" />
-                    Pay ₹{seatMapTotalAmount.toFixed(2)}
+                    Proceed to Payment →
                   </>
                 )}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {step === 'payment' && selectedShowtime && selectedTheater && movie && (
+          <div className="space-y-4 py-4">
+            {/* Back Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBack}
+              className="text-muted-foreground hover:text-foreground -ml-2"
+            >
+              ← Back to seat selection
+            </Button>
+
+            <PaymentForm
+              movieTitle={movie.title}
+              theaterName={selectedTheater.name}
+              showtime={`${formatTime(selectedShowtime.showtime)} on ${selectedShowtime.show_date}`}
+              selectedSeats={selectedSeatIds.sort()}
+              totalAmount={seatMapTotalAmount}
+              onPaymentComplete={handlePaymentComplete}
+              isProcessing={isProcessing}
+            />
+          </div>
+        )}
+
+        {step === 'confirmation' && movie && selectedTheater && selectedShowtime && (
+          <div className="py-8 text-center space-y-6">
+            <div className="flex justify-center">
+              <div className="h-20 w-20 rounded-full bg-green-500/20 flex items-center justify-center">
+                <CheckCircle className="h-12 w-12 text-green-500" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-foreground">Booking Confirmed!</h2>
+              <p className="text-muted-foreground">Your tickets have been booked successfully</p>
+            </div>
+
+            <div className="bg-secondary rounded-lg p-6 text-left space-y-4 max-w-md mx-auto">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm text-muted-foreground">Movie</p>
+                  <p className="font-semibold text-foreground">{movie.title}</p>
+                </div>
+                <Badge variant="secondary">PAID</Badge>
+              </div>
+
+              <div>
+                <p className="text-sm text-muted-foreground">Theater</p>
+                <p className="font-medium text-foreground">{selectedTheater.name}</p>
+                <p className="text-sm text-muted-foreground">{selectedTheater.location}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">Date & Time</p>
+                  <p className="font-medium text-foreground">{formatTime(selectedShowtime.showtime)}</p>
+                  <p className="text-sm text-muted-foreground">{selectedShowtime.show_date}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Seats</p>
+                  <p className="font-medium text-foreground">{selectedSeatIds.sort().join(', ')}</p>
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-4 flex justify-between">
+                <span className="text-muted-foreground">Total Paid</span>
+                <span className="font-bold text-lg text-primary">
+                  ₹{(seatMapTotalAmount + Math.round(seatMapTotalAmount * 0.018)).toFixed(2)}
+                </span>
+              </div>
+
+              {bookingId && (
+                <div className="text-center pt-2">
+                  <p className="text-xs text-muted-foreground">Booking ID</p>
+                  <p className="font-mono text-sm text-foreground">{bookingId.slice(0, 8).toUpperCase()}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 justify-center pt-4">
+              <Button
+                variant="outline"
+                onClick={() => navigate('/bookings')}
+              >
+                View My Bookings
+              </Button>
+              <Button onClick={() => handleClose(false)}>
+                Done
               </Button>
             </div>
           </div>
