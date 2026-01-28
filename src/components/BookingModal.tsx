@@ -21,7 +21,8 @@ import {
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Users, CreditCard, Ticket, MapPin, Calendar, ChevronRight } from 'lucide-react';
+import { SeatMap } from '@/components/SeatMap';
+import { Clock, Users, CreditCard, Ticket, MapPin, Calendar } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Movie = Tables<'movies'>;
@@ -32,13 +33,14 @@ interface BookingModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type BookingStep = 'theaters' | 'seats';
+type BookingStep = 'theaters' | 'seats' | 'seatmap';
 
 export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   const [step, setStep] = useState<BookingStep>('theaters');
   const [selectedTheater, setSelectedTheater] = useState<TheaterWithShowtimes | null>(null);
   const [selectedShowtime, setSelectedShowtime] = useState<Showtime | null>(null);
   const [seats, setSeats] = useState<number>(1);
+  const [selectedSeatIds, setSelectedSeatIds] = useState<string[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   
   const { user } = useAuth();
@@ -51,6 +53,7 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
     setSelectedTheater(null);
     setSelectedShowtime(null);
     setSeats(1);
+    setSelectedSeatIds([]);
   };
 
   const handleClose = (open: boolean) => {
@@ -66,9 +69,19 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
     setStep('seats');
   };
 
+  const handleProceedToSeatMap = () => {
+    setSelectedSeatIds([]);
+    setStep('seatmap');
+  };
+
   const handleBack = () => {
-    setStep('theaters');
-    setSelectedShowtime(null);
+    if (step === 'seatmap') {
+      setStep('seats');
+      setSelectedSeatIds([]);
+    } else {
+      setStep('theaters');
+      setSelectedShowtime(null);
+    }
   };
 
   const totalAmount = selectedShowtime ? Number(selectedShowtime.price) * seats : 0;
@@ -81,23 +94,25 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
       return;
     }
 
-    if (!selectedShowtime || !selectedTheater) return;
+    if (!selectedShowtime || !selectedTheater || selectedSeatIds.length === 0) return;
 
     setIsProcessing(true);
     
-    const showtimeFormatted = `${selectedShowtime.showtime} at ${selectedTheater.name}`;
+    const showtimeFormatted = `${selectedShowtime.showtime} at ${selectedTheater.name} (Seats: ${selectedSeatIds.sort().join(', ')})`;
     
     await createBooking.mutateAsync({
       movieId: movie.id,
       movieTitle: movie.title,
       showtime: showtimeFormatted,
-      seats,
+      seats: selectedSeatIds.length,
       totalAmount,
     });
 
     setIsProcessing(false);
     handleClose(false);
   };
+
+  const seatMapTotalAmount = selectedShowtime ? Number(selectedShowtime.price) * selectedSeatIds.length : 0;
 
   const formatTime = (time: string) => {
     const [hours, minutes] = time.split(':');
@@ -300,18 +315,90 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
                 Cancel
               </Button>
               <Button 
+                onClick={handleProceedToSeatMap}
+                disabled={availableSeats === 0}
+                className="flex-1"
+              >
+                Select Seats →
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {step === 'seatmap' && selectedShowtime && selectedTheater && (
+          <div className="space-y-4 py-4">
+            {/* Back Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBack}
+              className="text-muted-foreground hover:text-foreground -ml-2"
+            >
+              ← Back to seat count
+            </Button>
+
+            {/* Header Info */}
+            <div className="bg-secondary rounded-lg p-3">
+              <div className="flex items-center justify-between text-sm">
+                <div>
+                  <span className="font-medium text-foreground">{selectedTheater.name}</span>
+                  <span className="text-muted-foreground"> • Screen {selectedShowtime.screen_number}</span>
+                </div>
+                <Badge variant="default">{formatTime(selectedShowtime.showtime)}</Badge>
+              </div>
+            </div>
+
+            {/* Seat Map */}
+            <SeatMap
+              totalSeats={120}
+              availableSeats={availableSeats}
+              maxSelectable={seats}
+              selectedSeats={selectedSeatIds}
+              onSeatSelect={setSelectedSeatIds}
+            />
+
+            {/* Price Summary */}
+            {selectedSeatIds.length > 0 && (
+              <div className="bg-secondary rounded-lg p-4 space-y-2">
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Price per ticket</span>
+                  <span>₹{Number(selectedShowtime.price).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Selected seats</span>
+                  <span>x{selectedSeatIds.length}</span>
+                </div>
+                <div className="border-t border-border pt-2 flex justify-between font-semibold text-foreground">
+                  <span>Total Amount</span>
+                  <span className="text-primary">₹{seatMapTotalAmount.toFixed(2)}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 pt-2">
+              <Button 
+                variant="outline" 
+                onClick={() => handleClose(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button 
                 onClick={handleBooking}
-                disabled={isProcessing || availableSeats === 0}
+                disabled={isProcessing || selectedSeatIds.length !== seats}
                 className="flex-1"
               >
                 {isProcessing ? (
                   <>Processing...</>
                 ) : !user ? (
                   <>Sign In to Book</>
+                ) : selectedSeatIds.length !== seats ? (
+                  <>Select {seats - selectedSeatIds.length} more seat{seats - selectedSeatIds.length > 1 ? 's' : ''}</>
                 ) : (
                   <>
                     <CreditCard className="h-4 w-4 mr-2" />
-                    Pay ₹{totalAmount.toFixed(2)}
+                    Pay ₹{seatMapTotalAmount.toFixed(2)}
                   </>
                 )}
               </Button>
