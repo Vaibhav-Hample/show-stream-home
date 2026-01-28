@@ -64,6 +64,60 @@ export type Database = {
           },
         ]
       }
+      movie_showtimes: {
+        Row: {
+          available_seats: number | null
+          created_at: string
+          id: string
+          movie_id: string
+          price: number | null
+          screen_number: number | null
+          show_date: string
+          showtime: string
+          theater_id: string
+          updated_at: string
+        }
+        Insert: {
+          available_seats?: number | null
+          created_at?: string
+          id?: string
+          movie_id: string
+          price?: number | null
+          screen_number?: number | null
+          show_date?: string
+          showtime: string
+          theater_id: string
+          updated_at?: string
+        }
+        Update: {
+          available_seats?: number | null
+          created_at?: string
+          id?: string
+          movie_id?: string
+          price?: number | null
+          screen_number?: number | null
+          show_date?: string
+          showtime?: string
+          theater_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movie_showtimes_movie_id_fkey"
+            columns: ["movie_id"]
+            isOneToOne: false
+            referencedRelation: "movies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movie_showtimes_theater_id_fkey"
+            columns: ["theater_id"]
+            isOneToOne: false
+            referencedRelation: "theaters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       movies: {
         Row: {
           availability_status:
@@ -160,6 +214,36 @@ export type Database = {
           phone?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      theaters: {
+        Row: {
+          address: string | null
+          created_at: string
+          id: string
+          location: string
+          name: string
+          total_screens: number | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          location: string
+          name: string
+          total_screens?: number | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          location?: string
+          name?: string
+          total_screens?: number | null
+          updated_at?: string
         }
         Relationships: []
       }
