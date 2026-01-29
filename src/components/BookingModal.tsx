@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import { useAuth } from '@/hooks/useAuth';
 import { useBookings } from '@/hooks/useBookings';
-import { useTheaterShowtimes, type Showtime, type TheaterWithShowtimes } from '@/hooks/useTheaterShowtimes';
+import { useTheaterShowtimes, useAvailableShowtimeDates, getAvailableDates, type Showtime, type TheaterWithShowtimes } from '@/hooks/useTheaterShowtimes';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,7 +24,8 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SeatMap } from '@/components/SeatMap';
 import { PaymentForm } from '@/components/PaymentForm';
-import { Clock, Users, CreditCard, Ticket, MapPin, Calendar, CheckCircle } from 'lucide-react';
+import { DateSelector } from '@/components/DateSelector';
+import { Clock, Users, MapPin, Calendar, CheckCircle, Ticket } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Movie = Tables<'movies'>;
@@ -38,6 +40,7 @@ type BookingStep = 'theaters' | 'seats' | 'seatmap' | 'payment' | 'confirmation'
 
 export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   const [step, setStep] = useState<BookingStep>('theaters');
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTheater, setSelectedTheater] = useState<TheaterWithShowtimes | null>(null);
   const [selectedShowtime, setSelectedShowtime] = useState<Showtime | null>(null);
   const [seats, setSeats] = useState<number>(1);
@@ -48,10 +51,20 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   const { user } = useAuth();
   const { createBooking } = useBookings();
   const navigate = useNavigate();
-  const { data: theaters, isLoading: theatersLoading } = useTheaterShowtimes(movie?.id ?? null);
+
+  // Get next 7 days for date selection
+  const availableDates = useMemo(() => getAvailableDates(), []);
+  
+  // Check which dates have showtimes
+  const { data: datesWithShowtimes } = useAvailableShowtimeDates(movie?.id ?? null);
+  
+  // Fetch theaters for selected date
+  const selectedDateStr = format(selectedDate, 'yyyy-MM-dd');
+  const { data: theaters, isLoading: theatersLoading } = useTheaterShowtimes(movie?.id ?? null, selectedDateStr);
 
   const resetState = () => {
     setStep('theaters');
+    setSelectedDate(new Date());
     setSelectedTheater(null);
     setSelectedShowtime(null);
     setSeats(1);
@@ -174,6 +187,20 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
               </div>
             </div>
 
+            {/* Date Selection */}
+            <div>
+              <h3 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-primary" />
+                Select Date
+              </h3>
+              <DateSelector
+                dates={availableDates}
+                selectedDate={selectedDate}
+                availableDates={datesWithShowtimes}
+                onSelectDate={setSelectedDate}
+              />
+            </div>
+
             {/* Theaters List */}
             <div>
               <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
@@ -236,8 +263,8 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
                   <Calendar className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p>No showtimes available for this movie today.</p>
-                  <p className="text-sm mt-1">Please check back later.</p>
+                  <p>No showtimes available for {format(selectedDate, 'MMMM d, yyyy')}.</p>
+                  <p className="text-sm mt-1">Try selecting a different date above.</p>
                 </div>
               )}
             </div>
