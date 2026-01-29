@@ -282,7 +282,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      complete_booking_payment: {
+        Args: { p_booking_id: string; p_payment_id: string }
+        Returns: {
+          message: string
+          success: boolean
+        }[]
+      }
+      create_secure_booking: {
+        Args: {
+          p_movie_id: string
+          p_seats: number
+          p_show_date?: string
+          p_showtime: string
+        }
+        Returns: {
+          booking_id: string
+          calculated_amount: number
+          status: string
+        }[]
+      }
     }
     Enums: {
       availability_status: "available" | "almost_full" | "sold_out"

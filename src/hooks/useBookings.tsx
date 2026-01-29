@@ -71,33 +71,35 @@ export function useBookings() {
       movieTitle,
       showtime, 
       seats, 
-      totalAmount 
+      totalAmount,
+      showDate
     }: { 
       movieId: string; 
       movieTitle: string;
       showtime: string; 
       seats: number; 
       totalAmount: number;
+      showDate?: string;
     }) => {
       if (!user) throw new Error('Must be logged in to book');
 
-      // Create initial booking
-      const bookingData: BookingInsert = {
-        user_id: user.id,
-        movie_id: movieId,
-        showtime,
-        seats,
-        total_amount: totalAmount,
-        status: 'pending',
-      };
+      // Use secure server-side booking function with validation
+      const { data: bookingResult, error: bookingError } = await supabase
+        .rpc('create_secure_booking', {
+          p_movie_id: movieId,
+          p_showtime: showtime,
+          p_seats: seats,
+          p_show_date: showDate || new Date().toISOString().split('T')[0]
+        });
 
-      const { data: booking, error } = await supabase
-        .from('bookings')
-        .insert(bookingData)
-        .select()
-        .single();
+      if (bookingError) throw bookingError;
+      
+      if (!bookingResult || bookingResult.length === 0) {
+        throw new Error('Failed to create booking');
+      }
 
-      if (error) throw error;
+      const bookingId = bookingResult[0].booking_id;
+      const calculatedAmount = bookingResult[0].calculated_amount;
 
       // Process mock payment
       toast({
@@ -105,25 +107,30 @@ export function useBookings() {
         description: "Please wait while we process your payment.",
       });
 
-      const paymentId = await processPayment(totalAmount);
+      const paymentId = await processPayment(calculatedAmount);
 
-      // Update booking with payment info
-      const { data: updatedBooking, error: updateError } = await supabase
+      // Complete payment using secure server-side function
+      const { data: paymentResult, error: paymentError } = await supabase
+        .rpc('complete_booking_payment', {
+          p_booking_id: bookingId,
+          p_payment_id: paymentId
+        });
+
+      if (paymentError) throw paymentError;
+
+      // Fetch the completed booking
+      const { data: completedBooking, error: fetchError } = await supabase
         .from('bookings')
-        .update({ 
-          status: 'paid',
-          payment_id: paymentId 
-        })
-        .eq('id', booking.id)
-        .select()
+        .select('*')
+        .eq('id', bookingId)
         .single();
 
-      if (updateError) throw updateError;
+      if (fetchError) throw fetchError;
 
       // Send mock email notification
-      sendEmailNotification(updatedBooking as Booking, movieTitle);
+      sendEmailNotification(completedBooking as Booking, movieTitle);
 
-      return updatedBooking as Booking;
+      return completedBooking as Booking;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
