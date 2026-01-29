@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { format, addDays } from 'date-fns';
 
 export interface Showtime {
   id: string;
@@ -18,13 +19,22 @@ export interface TheaterWithShowtimes {
   showtimes: Showtime[];
 }
 
-export function useTheaterShowtimes(movieId: string | null) {
-  return useQuery({
-    queryKey: ['theater-showtimes', movieId],
-    queryFn: async () => {
-      if (!movieId) return [];
+// Get next 7 days for date selection
+export function getAvailableDates(): Date[] {
+  const dates: Date[] = [];
+  for (let i = 0; i < 7; i++) {
+    dates.push(addDays(new Date(), i));
+  }
+  return dates;
+}
 
-      // Fetch showtimes with theater info
+export function useTheaterShowtimes(movieId: string | null, selectedDate: string | null) {
+  return useQuery({
+    queryKey: ['theater-showtimes', movieId, selectedDate],
+    queryFn: async () => {
+      if (!movieId || !selectedDate) return [];
+
+      // Fetch showtimes with theater info for the selected date
       const { data: showtimesData, error: showtimesError } = await supabase
         .from('movie_showtimes')
         .select(`
@@ -43,7 +53,7 @@ export function useTheaterShowtimes(movieId: string | null) {
           )
         `)
         .eq('movie_id', movieId)
-        .gte('show_date', new Date().toISOString().split('T')[0])
+        .eq('show_date', selectedDate)
         .order('showtime', { ascending: true });
 
       if (showtimesError) throw showtimesError;
@@ -76,6 +86,32 @@ export function useTheaterShowtimes(movieId: string | null) {
       });
 
       return Array.from(theaterMap.values());
+    },
+    enabled: !!movieId && !!selectedDate,
+  });
+}
+
+// Hook to check which dates have showtimes for a movie
+export function useAvailableShowtimeDates(movieId: string | null) {
+  return useQuery({
+    queryKey: ['showtime-dates', movieId],
+    queryFn: async () => {
+      if (!movieId) return [];
+
+      const today = format(new Date(), 'yyyy-MM-dd');
+      
+      const { data, error } = await supabase
+        .from('movie_showtimes')
+        .select('show_date')
+        .eq('movie_id', movieId)
+        .gte('show_date', today)
+        .order('show_date', { ascending: true });
+
+      if (error) throw error;
+
+      // Get unique dates
+      const uniqueDates = [...new Set(data?.map(d => d.show_date) || [])];
+      return uniqueDates;
     },
     enabled: !!movieId,
   });
