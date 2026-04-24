@@ -124,12 +124,14 @@ serve(async (req) => {
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    // Log full error server-side only
     console.error('Error updating movie availability:', errorMessage);
     
+    // Return generic message to client to avoid info leakage
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: errorMessage 
+        error: 'Internal server error. Please try again later.' 
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
