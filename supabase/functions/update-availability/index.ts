@@ -51,10 +51,26 @@ serve(async (req) => {
 
     const userId = claimsData.claims.sub;
     console.log(`Authenticated user: ${userId}`);
-    console.log('Starting movie availability update...');
 
     // Use service role key for admin operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Verify the caller is an admin (prevents privilege escalation via service role)
+    const { data: isAdmin, error: roleError } = await supabase
+      .rpc('has_role', { _user_id: userId, _role: 'admin' });
+
+    if (roleError || !isAdmin) {
+      console.log(`Forbidden: user ${userId} is not an admin`);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Forbidden - Admin access required' }),
+        { 
+          status: 403, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
+    console.log('Starting movie availability update...');
 
     // Get all movies
     const { data: movies, error: moviesError } = await supabase
@@ -124,12 +140,14 @@ serve(async (req) => {
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    // Log full error server-side only
     console.error('Error updating movie availability:', errorMessage);
     
+    // Return generic message to client to avoid info leakage
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: errorMessage 
+        error: 'Internal server error. Please try again later.' 
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
