@@ -63,9 +63,10 @@ export default function Auth() {
           variant: "destructive",
         });
       } else {
+        console.error('Sign-in error:', error);
         toast({
           title: "Login Failed",
-          description: error.message,
+          description: "An unexpected error occurred. Please try again.",
           variant: "destructive",
         });
       }
@@ -94,9 +95,10 @@ export default function Auth() {
           variant: "destructive",
         });
       } else {
+        console.error('Sign-up error:', error);
         toast({
           title: "Sign Up Failed",
-          description: error.message,
+          description: "Unable to create account. Please try again.",
           variant: "destructive",
         });
       }
