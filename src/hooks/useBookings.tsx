@@ -141,9 +141,9 @@ export function useBookings() {
         description: "Your tickets have been booked successfully. Enjoy the show!",
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error('Booking error:', error);
-      const raw = (error?.message || '').toLowerCase();
+      const raw = (error instanceof Error ? error.message : '').toLowerCase();
       let friendly = 'Something went wrong while processing your booking. Please try again.';
       if (raw.includes('authentication')) friendly = 'Please sign in to book tickets.';
       else if (raw.includes('seat count')) friendly = 'Please select between 1 and 10 seats.';

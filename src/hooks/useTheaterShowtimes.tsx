@@ -61,7 +61,8 @@ export function useTheaterShowtimes(movieId: string | null, selectedDate: string
       // Group showtimes by theater
       const theaterMap = new Map<string, TheaterWithShowtimes>();
 
-      showtimesData?.forEach((item: any) => {
+      type ShowtimeRow = Showtime & { theaters: Omit<TheaterWithShowtimes, 'showtimes'> | null };
+      showtimesData?.forEach((item: ShowtimeRow) => {
         const theater = item.theaters;
         if (!theater) return;
 
