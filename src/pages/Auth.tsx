@@ -244,6 +244,9 @@ export default function Auth() {
                     Use at least 8 characters with a mix of uppercase, lowercase, numbers and symbols.
                   </p>
                 </div>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? 'Creating account...' : 'Create Account'}
+                </Button>
               </form>
             </TabsContent>
           </Tabs>
