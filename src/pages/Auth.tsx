@@ -11,7 +11,7 @@ import { Film, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 
 const emailSchema = z.string().email('Please enter a valid email address');
-const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
+const passwordSchema = z.string().min(8, 'Password must be at least 8 characters');
 
 export default function Auth() {
   const [email, setEmail] = useState('');
@@ -56,10 +56,17 @@ export default function Auth() {
     setIsLoading(false);
     
     if (error) {
-      if (error.message.includes('Invalid login credentials')) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('invalid login credentials')) {
         toast({
           title: "Login Failed",
           description: "Invalid email or password. Please try again.",
+          variant: "destructive",
+        });
+      } else if (msg.includes('email not confirmed')) {
+        toast({
+          title: "Email Not Confirmed",
+          description: "Please check your inbox and click the confirmation link before signing in.",
           variant: "destructive",
         });
       } else {
@@ -88,10 +95,23 @@ export default function Auth() {
     setIsLoading(false);
     
     if (error) {
-      if (error.message.includes('User already registered')) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('weak') || msg.includes('easy to guess')) {
+        toast({
+          title: "Password Not Accepted",
+          description: "This password is too common or appears in known data leaks. Please use a stronger password with a mix of letters, numbers and symbols.",
+          variant: "destructive",
+        });
+      } else if (error.message.includes('User already registered')) {
         toast({
           title: "Account Exists",
           description: "This email is already registered. Please sign in instead.",
+          variant: "destructive",
+        });
+      } else if (msg.includes('rate limit') || msg.includes('too many')) {
+        toast({
+          title: "Too Many Attempts",
+          description: "Please wait a few minutes before trying again.",
           variant: "destructive",
         });
       } else {
@@ -227,6 +247,9 @@ export default function Auth() {
                     </button>
                   </div>
                   {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+                  <p className="text-xs text-muted-foreground">
+                    Use at least 8 characters with a mix of uppercase, lowercase, numbers and symbols.
+                  </p>
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? 'Creating account...' : 'Create Account'}
