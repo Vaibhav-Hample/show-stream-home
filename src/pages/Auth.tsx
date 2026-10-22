@@ -56,10 +56,17 @@ export default function Auth() {
     setIsLoading(false);
     
     if (error) {
-      if (error.message.includes('Invalid login credentials')) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('invalid login credentials')) {
         toast({
           title: "Login Failed",
           description: "Invalid email or password. Please try again.",
+          variant: "destructive",
+        });
+      } else if (msg.includes('email not confirmed')) {
+        toast({
+          title: "Email Not Confirmed",
+          description: "Please check your inbox and click the confirmation link before signing in.",
           variant: "destructive",
         });
       } else {
