@@ -240,10 +240,10 @@ export default function Auth() {
                     </button>
                   </div>
                   {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+                  <p className="text-xs text-muted-foreground">
+                    Use at least 8 characters with a mix of uppercase, lowercase, numbers and symbols.
+                  </p>
                 </div>
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'Creating account...' : 'Create Account'}
-                </Button>
               </form>
             </TabsContent>
           </Tabs>
