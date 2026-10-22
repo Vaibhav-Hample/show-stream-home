@@ -88,10 +88,23 @@ export default function Auth() {
     setIsLoading(false);
     
     if (error) {
-      if (error.message.includes('User already registered')) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('weak') || msg.includes('easy to guess')) {
+        toast({
+          title: "Password Not Accepted",
+          description: "This password is too common or appears in known data leaks. Please use a stronger password with a mix of letters, numbers and symbols.",
+          variant: "destructive",
+        });
+      } else if (error.message.includes('User already registered')) {
         toast({
           title: "Account Exists",
           description: "This email is already registered. Please sign in instead.",
+          variant: "destructive",
+        });
+      } else if (msg.includes('rate limit') || msg.includes('too many')) {
+        toast({
+          title: "Too Many Attempts",
+          description: "Please wait a few minutes before trying again.",
           variant: "destructive",
         });
       } else {
