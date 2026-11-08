@@ -11,3 +11,9 @@
 - [x] Security scan: only 3 info-level notes (public catalog reads — intentional)
 - [x] Mobile check: no overflow, booking works
 - [x] Ready to publish
+
+## Nov 8, 2026 Readiness Check
+
+- [ ] Verify current showtimes run through November 30, 2026
+- [ ] Recheck homepage, booking flow, mobile layout, and runtime/build signals
+- [ ] Fix any issues found and confirm launch readiness
