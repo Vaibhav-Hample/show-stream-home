@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { format, addDays } from 'date-fns';
+import { format, addDays, parseISO } from 'date-fns';
 
 export interface Showtime {
   id: string;
@@ -19,8 +19,10 @@ export interface TheaterWithShowtimes {
   showtimes: Showtime[];
 }
 
-// Get next 7 days for date selection
-export function getAvailableDates(): Date[] {
+// Prefer every date returned by the showtime catalog; use the next week while it loads.
+export function getAvailableDates(showtimeDates?: string[]): Date[] {
+  if (showtimeDates !== undefined) return showtimeDates.map(parseISO);
+
   const dates: Date[] = [];
   for (let i = 0; i < 7; i++) {
     dates.push(addDays(new Date(), i));

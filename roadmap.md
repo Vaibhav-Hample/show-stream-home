@@ -14,6 +14,7 @@
 
 ## Nov 8, 2026 Readiness Check
 
-- [ ] Verify current showtimes run through November 30, 2026
-- [ ] Recheck homepage, booking flow, mobile layout, and runtime/build signals
-- [ ] Fix any issues found and confirm launch readiness
+- [x] Verify current showtimes run through November 30, 2026 (1,360 shows on Nov 30)
+- [x] Recheck homepage, booking modal, mobile layout, and runtime/build signals
+- [x] Add all dates returned by the database to the booking date selector
+- [ ] Restrict booking RPCs to signed-in callers and complete final recheck
