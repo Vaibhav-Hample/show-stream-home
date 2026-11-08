@@ -11,3 +11,11 @@
 - [x] Security scan: only 3 info-level notes (public catalog reads — intentional)
 - [x] Mobile check: no overflow, booking works
 - [x] Ready to publish
+
+## Nov 8, 2026 Readiness Check
+
+- [x] Verify current showtimes run through November 30, 2026 (1,360 shows on Nov 30)
+- [x] Recheck homepage, booking modal, mobile layout, and runtime/build signals
+- [x] Add all dates returned by the database to the booking date selector
+- [x] Restrict booking RPCs to signed-in callers
+- [ ] Complete final recheck

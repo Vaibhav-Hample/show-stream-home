@@ -53,10 +53,9 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   const navigate = useNavigate();
 
   // Get next 7 days for date selection
-  const availableDates = useMemo(() => getAvailableDates(), []);
-  
   // Check which dates have showtimes
   const { data: datesWithShowtimes } = useAvailableShowtimeDates(movie?.id ?? null);
+  const availableDates = useMemo(() => getAvailableDates(datesWithShowtimes), [datesWithShowtimes]);
   
   // Fetch theaters for selected date
   const selectedDateStr = format(selectedDate, 'yyyy-MM-dd');
