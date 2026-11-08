@@ -21,7 +21,7 @@ export interface TheaterWithShowtimes {
 
 // Prefer every date returned by the showtime catalog; use the next week while it loads.
 export function getAvailableDates(showtimeDates?: string[]): Date[] {
-  if (showtimeDates !== undefined) return showtimeDates.map(parseISO);
+  if (showtimeDates !== undefined) return showtimeDates.map((date) => parseISO(date));
 
   const dates: Date[] = [];
   for (let i = 0; i < 7; i++) {
