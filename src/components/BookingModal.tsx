@@ -343,7 +343,7 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
               <Button 
                 variant="outline" 
                 onClick={() => handleClose(false)}
@@ -413,7 +413,7 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
             )}
 
             {/* Action Buttons */}
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
               <Button 
                 variant="outline" 
                 onClick={() => handleClose(false)}

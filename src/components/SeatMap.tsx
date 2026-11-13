@@ -96,8 +96,8 @@ export function SeatMap({
       <div className="space-y-2 overflow-x-auto pb-2">
         {ROWS.map((row) => (
           <div key={row} className="flex items-center gap-1 justify-center min-w-fit">
-            <span className="w-6 text-xs text-muted-foreground font-medium">{row}</span>
-            <div className="flex gap-1">
+            <span className="w-4 sm:w-6 text-xs text-muted-foreground font-medium">{row}</span>
+            <div className="flex gap-0.5 sm:gap-1">
               {/* Left section */}
               {groupedSeats[row]?.slice(0, 3).map((seat) => (
                 <SeatButton
@@ -109,7 +109,7 @@ export function SeatMap({
                 />
               ))}
               {/* Gap for aisle */}
-              <div className="w-4" />
+              <div className="w-2 sm:w-4" />
               {/* Center section */}
               {groupedSeats[row]?.slice(3, 9).map((seat) => (
                 <SeatButton
@@ -121,7 +121,7 @@ export function SeatMap({
                 />
               ))}
               {/* Gap for aisle */}
-              <div className="w-4" />
+              <div className="w-2 sm:w-4" />
               {/* Right section */}
               {groupedSeats[row]?.slice(9).map((seat) => (
                 <SeatButton
@@ -133,13 +133,13 @@ export function SeatMap({
                 />
               ))}
             </div>
-            <span className="w-6 text-xs text-muted-foreground font-medium text-right">{row}</span>
+            <span className="w-4 sm:w-6 text-xs text-muted-foreground font-medium text-right">{row}</span>
           </div>
         ))}
       </div>
 
       {/* Legend */}
-      <div className="flex justify-center gap-6 pt-4 border-t border-border">
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 pt-4 border-t border-border sm:gap-6">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded border-2 border-green-500 bg-transparent" />
           <span className="text-xs text-muted-foreground">Available</span>
@@ -183,7 +183,7 @@ function SeatButton({ seat, isSelected, onClick, disabled }: SeatButtonProps) {
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'w-7 h-7 md:w-8 md:h-8 rounded text-xs font-medium transition-all duration-150',
+        'w-5 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded text-[10px] sm:text-xs font-medium transition-all duration-150',
         'flex items-center justify-center',
         disabled && 'bg-muted border-2 border-muted text-muted-foreground cursor-not-allowed',
         !disabled && !isSelected && 'border-2 border-green-500 text-green-500 hover:bg-green-500/20 cursor-pointer',
