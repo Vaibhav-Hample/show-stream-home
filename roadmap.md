@@ -19,3 +19,12 @@
 - [x] Add all dates returned by the database to the booking date selector
 - [x] Restrict booking RPCs to signed-in callers
 - [ ] Complete final recheck
+
+## Nov 13, 2026 Readiness Recheck
+
+- [x] Verify upcoming showtimes through November 30, 2026 (24,480 upcoming; 1,360 on Nov 30)
+- [x] Verify homepage, November 30 theater/showtimes, seat selection, and mobile width
+- [x] Confirm booking RPCs reject anonymous execution
+- [x] Fix lint error in Tailwind plugin configuration
+- [x] Run unit tests and lint
+- [ ] Verify signed-in checkout and payment completion (blocked: no user session available)
