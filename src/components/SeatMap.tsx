@@ -139,7 +139,7 @@ export function SeatMap({
       </div>
 
       {/* Legend */}
-      <div className="flex justify-center gap-6 pt-4 border-t border-border">
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 pt-4 border-t border-border sm:gap-6">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded border-2 border-green-500 bg-transparent" />
           <span className="text-xs text-muted-foreground">Available</span>
