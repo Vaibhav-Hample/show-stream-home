@@ -28,6 +28,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_date?: string
           created_at?: string
@@ -77,6 +78,7 @@ export type Database = {
           theater_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           available_seats?: number | null
           created_at?: string
@@ -141,6 +143,7 @@ export type Database = {
           total_seats: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability_status?:
             | Database["public"]["Enums"]["availability_status"]
@@ -197,6 +200,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -227,6 +231,7 @@ export type Database = {
           total_screens: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -257,6 +262,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_notifications?: boolean | null
@@ -284,6 +290,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
