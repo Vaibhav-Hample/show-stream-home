@@ -22,9 +22,11 @@
 
 ## Nov 13, 2026 Readiness Recheck
 
-- [x] Verify upcoming showtimes through November 30, 2026 (24,480 upcoming; 1,360 on Nov 30)
-- [x] Verify homepage, November 30 theater/showtimes, seat selection, and mobile width
+- [x] Verify November 30, 2026 showtime records (1,360 shows; last scheduled date)
+- [x] Verify homepage, November 30 theater/showtimes, seat selection, and mobile layout
+- [x] Complete signed-in mock UPI checkout and verify PAID booking history; remove the test booking
 - [x] Confirm booking RPCs reject anonymous execution
 - [x] Fix lint error in Tailwind plugin configuration
-- [x] Run unit tests and lint
-- [ ] Verify signed-in checkout and payment completion (blocked: no user session available)
+- [x] Run unit tests and lint (0 errors; 8 existing Fast Refresh warnings)
+- [x] Security scan returned no active findings
+- [ ] Extend the schedule beyond November 30: the database date is now December 22, 2026, so there are no future showtimes remaining
