@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { useAuth } from '@/hooks/useAuth';
 import { useBookings } from '@/hooks/useBookings';
 import { useTheaterShowtimes, useAvailableShowtimeDates, getAvailableDates, type Showtime, type TheaterWithShowtimes } from '@/hooks/useTheaterShowtimes';
@@ -56,6 +56,15 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
   // Check which dates have showtimes
   const { data: datesWithShowtimes } = useAvailableShowtimeDates(movie?.id ?? null);
   const availableDates = useMemo(() => getAvailableDates(datesWithShowtimes), [datesWithShowtimes]);
+
+  useEffect(() => {
+    if (!datesWithShowtimes?.length) return;
+
+    const selectedDateStr = format(selectedDate, 'yyyy-MM-dd');
+    if (!datesWithShowtimes.includes(selectedDateStr)) {
+      setSelectedDate(parseISO(datesWithShowtimes[0]));
+    }
+  }, [datesWithShowtimes, selectedDate]);
   
   // Fetch theaters for selected date
   const selectedDateStr = format(selectedDate, 'yyyy-MM-dd');
