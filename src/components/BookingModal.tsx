@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SeatMap } from '@/components/SeatMap';
 import { PaymentForm } from '@/components/PaymentForm';
 import { DateSelector } from '@/components/DateSelector';
+import { buildBookingRequestDetails } from '@/lib/booking-details';
 import { Clock, Users, MapPin, Calendar, CheckCircle, Ticket } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -128,15 +129,21 @@ export function BookingModal({ movie, open, onOpenChange }: BookingModalProps) {
 
     setIsProcessing(true);
     
-    const showtimeFormatted = `${formatTime(selectedShowtime.showtime)} at ${selectedTheater.name} (Seats: ${selectedSeatIds.sort().join(', ')})`;
+    const bookingDetails = buildBookingRequestDetails(
+      formatTime(selectedShowtime.showtime),
+      selectedShowtime.show_date,
+      selectedTheater.name,
+      selectedSeatIds.sort(),
+    );
     
     try {
       const booking = await createBooking.mutateAsync({
         movieId: movie!.id,
         movieTitle: movie!.title,
-        showtime: showtimeFormatted,
-        seats: selectedSeatIds.length,
+        showtime: bookingDetails.showtime,
+        seats: bookingDetails.seats,
         totalAmount: seatMapTotalAmount,
+        showDate: bookingDetails.showDate,
       });
 
       setBookingId(booking.id);
